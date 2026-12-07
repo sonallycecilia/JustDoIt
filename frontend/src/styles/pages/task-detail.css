@@ -133,8 +133,9 @@
 
 .pomo { display: flex; align-items: center; gap: var(--space-xl); }
 .pomo__ring { --pct: 0; width: 118px; height: 118px; border-radius: 50%; display: grid; place-items: center; position: relative; flex: none; background: conic-gradient(var(--color-accent) calc(var(--pct) * 1%), var(--color-surface-sunken) 0); transition: background .5s linear; }
-.pomo__ring::before { content: ''; position: absolute; inset: 11px; border-radius: 50%; background: var(--color-card); }
-.pomo__inner { position: relative; text-align: center; }
+/* O miolo do anel é o próprio .pomo__inner (e não um ::before): com um fundo
+   opaco real atrás do texto, o axe consegue medir o contraste do cronômetro. */
+.pomo__inner { position: absolute; inset: 11px; border-radius: 50%; background: var(--color-card); display: grid; place-content: center; text-align: center; }
 .pomo__time { font-family: var(--font-mono); font-size: var(--font-size-xl); font-weight: var(--weight-semibold); color: var(--color-text); }
 .pomo__phase { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--color-text-muted); margin-top: 3px; }
 .pomo__side { flex: 1; }

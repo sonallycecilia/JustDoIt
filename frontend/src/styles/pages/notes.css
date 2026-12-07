@@ -126,7 +126,9 @@
   cursor: pointer;
 }
 .rich-editor__color input { position: absolute; inset: auto 4px 2px; width: 24px; height: 4px; padding: 0; border: 0; opacity: 0; cursor: pointer; }
-.rich-editor__color::after { content: ''; position: absolute; left: 5px; right: 5px; bottom: 3px; height: 3px; background: currentColor; }
+/* Barra de cor como borda do próprio "A" (sem ::after), para o axe conseguir
+   medir o contraste do rótulo. */
+.rich-editor__color span { padding: 0 4px 1px; border-bottom: 3px solid currentColor; line-height: 1.1; }
 .rich-editor__content {
   min-height: 88px;
   max-height: 300px;
