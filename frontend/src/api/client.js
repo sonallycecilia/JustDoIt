@@ -19,7 +19,9 @@ function expirarSessao() {
   if (!lerSessao()) return;
   limparSessao();
   window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
-  window.location.assign('/');
+  // Recarga completa fora do router: precisa do base do Vite ('/JustDoIt/'),
+  // senão cairia na raiz do github.io.
+  window.location.assign(import.meta.env.BASE_URL);
 }
 
 function sessaoFoiRecusadaDepoisDaRenovacao(response, url) {

@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 25
     environment:
       name: production
-      url: https://justdoitapi.duckdns.org
+      url: https://137.131.139.107/justdoit
 
     steps:
       - name: Baixar o commit aprovado

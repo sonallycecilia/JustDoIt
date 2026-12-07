@@ -7,8 +7,11 @@ import react from '@vitejs/plugin-react';
 // então a porta é fixa: se 3000 estiver ocupada é melhor falhar do que subir em
 // outra porta e ver toda requisição bloqueada.
 //
-// `base` fica no padrão '/' porque o site é servido na raiz de um domínio
-// próprio (CNAME justdoit-app.duckdns.org), não numa subpasta do github.io.
+// `base` é '/JustDoIt/' porque o GitHub Pages serve o projeto numa subpasta
+// (https://sonallycecilia.github.io/JustDoIt/), sem domínio próprio. O Vite
+// prefixa os assets do build com ele e expõe o valor em import.meta.env.BASE_URL,
+// que o BrowserRouter usa como basename. Em `npm run dev` o app fica em
+// http://localhost:3000/JustDoIt/ e o `vite preview` em :4173/JustDoIt/.
 
 // O GitHub Pages não conhece as rotas do React Router: recarregar /visao-geral
 // faz ele procurar um arquivo com esse nome e devolver 404. Publicar o mesmo
@@ -24,6 +27,7 @@ function fallbackSpa() {
 }
 
 export default defineConfig({
+  base: '/JustDoIt/',
   plugins: [react(), fallbackSpa()],
   // Com a estrutura por feature, um import entre features sairia como
   // '../../../components/Ic'. O alias '@' aponta para src/ e mantém todo

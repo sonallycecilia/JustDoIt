@@ -63,6 +63,83 @@ ubuntu ALL=(root) NOPASSWD: /usr/bin/journalctl -u justdoit-notification.service
 Confirme os caminhos reais com `command -v systemctl` e `command -v journalctl`
 antes de salvar a regra.
 
+## Endereço público, Nginx e certificado de IP
+
+A API é publicada sem domínio, direto no IP da VPS e sob um prefixo de caminho:
+
+- API: `https://137.131.139.107/justdoit`
+- Frontend (GitHub Pages): `https://sonallycecilia.github.io/JustDoIt/`
+
+`infra/nginx.conf` define três servers:
+
+1. **Interno** em `127.0.0.1:8090`, sem SSL, com o roteamento por caminho para
+   os quatro serviços (8080–8083). Só escuta em loopback.
+2. **Público HTTP** (`listen 80`): atende `/.well-known/acme-challenge/` a partir
+   de `/var/www/certbot` e redireciona o restante para HTTPS.
+3. **Público HTTPS** (`listen 443 ssl`, `server_name 137.131.139.107`): aplica os
+   security headers e encaminha `/justdoit/` para o server interno, removendo o
+   prefixo e enviando `X-Forwarded-Prefix: /justdoit`. O bloco `/docmed/`
+   (porta 8091) fica comentado até esse app existir.
+
+```bash
+sudo install -m 0644 infra/nginx.conf /etc/nginx/sites-available/justdoit
+sudo ln -sf /etc/nginx/sites-available/justdoit /etc/nginx/sites-enabled/justdoit
+sudo mkdir -p /var/www/certbot
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+### Certificado Let's Encrypt para o IP
+
+Certificados para endereço IP exigem o perfil `shortlived` (validade de poucos
+dias) e o Certbot **5.4 ou superior**. A versão do `apt` costuma ser antiga, então
+instale pelo snap:
+
+```bash
+sudo apt-get remove -y certbot          # se houver a versão do apt
+sudo snap install --classic certbot
+sudo ln -sf /snap/bin/certbot /usr/bin/certbot
+certbot --version                        # deve ser >= 5.4
+```
+
+Emissão inicial pelo webroot (o server HTTP precisa estar no ar servindo
+`/var/www/certbot`). Na primeira emissão o server 443 ainda não tem certificado:
+comente-o temporariamente, recarregue o Nginx, emita e depois restaure-o.
+
+```bash
+sudo certbot certonly \
+  --preferred-profile shortlived \
+  --webroot --webroot-path /var/www/certbot \
+  --ip-address 137.131.139.107 \
+  --deploy-hook "systemctl reload nginx"
+```
+
+O certificado fica em `/etc/letsencrypt/live/137.131.139.107/`. O timer do snap
+(`snap.certbot.renew.timer`) renova automaticamente e o `--deploy-hook` salvo na
+configuração de renovação recarrega o Nginx a cada certificado novo. Como a
+validade é curta, verifique periodicamente:
+
+```bash
+sudo certbot renew --dry-run
+systemctl list-timers | grep certbot
+```
+
+Se `/etc/letsencrypt/options-ssl-nginx.conf` ou `ssl-dhparams.pem` não existirem
+(eles são criados pelo plugin nginx do Certbot), copie-os do pacote do Certbot ou
+remova as duas linhas `include`/`ssl_dhparam` do server 443.
+
+### CORS
+
+O frontend roda em outra origem, então `/opt/justdoit/.env` deve conter:
+
+```dotenv
+CORS_ALLOWED_ORIGINS=https://sonallycecilia.github.io
+PUBLIC_TASK_API_URL=https://137.131.139.107/justdoit
+```
+
+A origem é só esquema + host, **sem** o caminho `/JustDoIt/` e sem barra final.
+`PUBLIC_TASK_API_URL` inclui o prefixo `/justdoit`, porque o task-service o usa
+para montar links públicos de download das exportações.
+
 ## Environment e secrets no GitHub
 
 Crie o environment `production`. Se desejar aprovação humana antes de cada
@@ -106,6 +183,7 @@ curl --fail http://127.0.0.1:8080/actuator/health
 curl --fail http://127.0.0.1:8081/actuator/health
 curl --fail http://127.0.0.1:8082/actuator/health
 curl --fail http://127.0.0.1:8083/actuator/health
+curl -sS -o /dev/null -w '%{http_code}\n' https://137.131.139.107/justdoit/auth/me   # 401/403 sem token = proxy ok
 ```
 
 ## Migrações

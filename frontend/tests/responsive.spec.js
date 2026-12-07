@@ -1,5 +1,6 @@
 import { expect, test } from 'playwright/test';
 import { AUDIT_TASK_ID, AUDITABLE_ROUTES } from '../src/appRoutes.js';
+import { appUrl } from './base-path.js';
 
 const MOBILE_VIEWPORTS = [
   { name: 'compacto', width: 320, height: 568 },
@@ -44,7 +45,7 @@ async function mockBackend(page) {
 }
 
 async function setSession(page, isPrivate) {
-  await page.goto('/');
+  await page.goto(appUrl('/'));
   await page.evaluate(({ privateRoute }) => {
     localStorage.clear();
     sessionStorage.clear();
@@ -127,10 +128,10 @@ for (const viewport of MOBILE_VIEWPORTS) {
       test(`${surface.name} não cria overflow nem corta controles`, async ({ page }) => {
         await mockBackend(page);
         await setSession(page, surface.private);
-        await page.goto(surface.path, { waitUntil: 'domcontentloaded' });
+        await page.goto(appUrl(surface.path), { waitUntil: 'domcontentloaded' });
         await page.waitForTimeout(350);
 
-        expect(new URL(page.url()).pathname).toBe(surface.path);
+        expect(new URL(page.url()).pathname).toBe(appUrl(surface.path));
         const problems = await responsiveProblems(page);
         expect(problems, JSON.stringify({ surface, problems }, null, 2)).toMatchObject({
           horizontalOverflow: false,
@@ -146,14 +147,14 @@ test('sidebar pode ser expandida, usada e fechada em 320px', async ({ page }) =>
   await page.setViewportSize({ width: 320, height: 568 });
   await mockBackend(page);
   await setSession(page, true);
-  await page.goto('/visao-geral', { waitUntil: 'domcontentloaded' });
+  await page.goto(appUrl('/visao-geral'), { waitUntil: 'domcontentloaded' });
 
   const abrir = page.getByRole('button', { name: 'Abrir menu' });
   await expect(abrir).toBeVisible();
   await abrir.click();
   const fechar = page.locator('.sidebar').getByRole('button', { name: 'Fechar menu' });
   await expect(fechar).toHaveAttribute('aria-expanded', 'true');
-  const calendario = page.locator('.sidebar a[href="/calendario"]');
+  const calendario = page.locator(`.sidebar a[href="${appUrl('/calendario')}"]`);
   await expect(calendario).toBeVisible();
   await expect(page.locator('.sidebar')).toHaveClass(/sidebar--mobile-open/);
 
@@ -170,7 +171,7 @@ test('sidebar pode ser redimensionada pela borda direita em 390px', async ({ pag
   await page.setViewportSize({ width: 390, height: 844 });
   await mockBackend(page);
   await setSession(page, true);
-  await page.goto('/calendario', { waitUntil: 'domcontentloaded' });
+  await page.goto(appUrl('/calendario'), { waitUntil: 'domcontentloaded' });
 
   const divisor = page.getByRole('separator', { name: 'Redimensionar menu lateral' });
   await expect(divisor).toBeVisible();
@@ -193,7 +194,7 @@ test('calendário mobile cresce com a grade e deixa a legenda abaixo da rolagem'
   await page.setViewportSize({ width: 390, height: 844 });
   await mockBackend(page);
   await setSession(page, true);
-  await page.goto('/calendario', { waitUntil: 'domcontentloaded' });
+  await page.goto(appUrl('/calendario'), { waitUntil: 'domcontentloaded' });
 
   const medidas = await page.evaluate(() => {
     const main = document.querySelector('.app__main--calendar');

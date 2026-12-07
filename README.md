@@ -18,8 +18,8 @@ retirar a independência de build e execução de cada parte.
 
 Os serviços usam o mesmo MySQL, mas mantêm migrations e histórico Flyway
 independentes. Em produção, o Nginx publica a API em
-`https://justdoitapi.duckdns.org`; o frontend é publicado no GitHub Pages com o
-domínio `https://justdoit-app.duckdns.org`.
+`https://137.131.139.107/justdoit`; o frontend é publicado no GitHub Pages em
+`https://sonallycecilia.github.io/JustDoIt/`.
 
 ## Estrutura
 

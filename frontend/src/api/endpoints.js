@@ -1,6 +1,6 @@
 // ─── Configuração dos serviços ────────────────────────────────────────────────
-// Em produção todos os serviços são roteados via Nginx no mesmo domínio.
-const PROD_API = 'https://justdoitapi.duckdns.org';
+// Em produção todos os serviços são roteados via Nginx sob o mesmo prefixo.
+const PROD_API = 'https://137.131.139.107/justdoit';
 const isDev = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
 export const SVC = isDev
