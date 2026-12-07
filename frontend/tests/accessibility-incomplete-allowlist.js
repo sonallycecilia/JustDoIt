@@ -3,38 +3,13 @@
 // ou que deixaram de ocorrer reprovam o gate.
 export const accessibilityIncompleteAllowlist = [
   {
-    surface: 'home',
-    rule: 'color-contrast',
-    justification: 'O axe não resolve o fundo do anel Pomodoro por causa do pseudo-elemento; revisão manual temporária exigida.',
-    reviewedAt: '2026-08-20',
-    expiresAt: '2026-09-30',
-  },
-  {
     surface: 'cadastro',
     rule: 'color-contrast',
-    justification: 'O axe não determina fundos em gradiente e elementos parcialmente sobrepostos da tela; revisão manual temporária exigida.',
-    reviewedAt: '2026-08-20',
-    expiresAt: '2026-09-30',
-  },
-  {
-    surface: 'tarefas',
-    rule: 'color-contrast',
-    justification: 'O axe não determina o fundo de controles com pseudo-elemento e do estado vazio parcialmente sobreposto; revisão manual temporária exigida.',
-    reviewedAt: '2026-08-20',
-    expiresAt: '2026-09-30',
-  },
-  {
-    surface: 'anotacoes',
-    rule: 'color-contrast',
-    justification: 'O axe não determina o fundo do controle com pseudo-elemento; revisão manual temporária exigida.',
-    reviewedAt: '2026-08-20',
-    expiresAt: '2026-09-30',
-  },
-  {
-    surface: 'configuracoes',
-    rule: 'color-contrast',
-    justification: 'O axe não determina o fundo dos títulos parcialmente sobrepostos no layout; revisão manual temporária exigida.',
-    reviewedAt: '2026-08-20',
-    expiresAt: '2026-09-30',
+    justification: 'O painel de marca usa fundo em gradiente, que o axe não avalia. Revisão manual em 2026-12-07 '
+      + 'amostrando os pixels do gradiente atrás de cada texto (pior caso de toda a área): '
+      + '"agora." 5.45:1 (texto grande, mínimo 3:1); .auth__foot 6.41:1; .auth__quote 8.15:1; '
+      + 'checklist 9.02:1; h2 12.74:1; .auth__word 16.20:1. Todos atendem WCAG AA.',
+    reviewedAt: '2026-12-07',
+    expiresAt: '2027-03-31',
   },
 ];

@@ -124,7 +124,7 @@
 /* Empilhado, como o próprio módulo já faz abaixo de 880px. */
 .showcase__cena .pomo { flex-direction: column; align-items: center; gap: 10px; }
 .showcase__cena .pomo__ring { width: 92px; height: 92px; }
-.showcase__cena .pomo__ring::before { inset: 9px; }
+.showcase__cena .pomo__inner { inset: 9px; }
 .showcase__cena .pomo__time { font-size: var(--font-size-lg); }
 .showcase__cena .pomo__side { flex: none; width: 100%; text-align: center; }
 .showcase__cena .pomo__side p { font-size: var(--font-size-xs); line-height: 1.5; }

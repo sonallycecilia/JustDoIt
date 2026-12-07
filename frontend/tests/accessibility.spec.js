@@ -10,6 +10,7 @@ import { accessibilityIncompleteAllowlist } from './accessibility-incomplete-all
 
 const require = createRequire(import.meta.url);
 const axeVersion = require('axe-core/package.json').version;
+const DEFAULT_VIEWPORT = { width: 1280, height: 720 };
 
 function mockedBody(url) {
   if (url.pathname === '/auth/me') {
@@ -67,6 +68,7 @@ test('métrica WCAG automatizada em todas as rotas do manifesto', async ({ brows
 
   for (const surface of AUDITABLE_ROUTES) {
     try {
+      await page.setViewportSize(DEFAULT_VIEWPORT);
       await page.goto(appUrl('/'));
       await page.evaluate(({ key, value }) => {
         [...Array(localStorage.length).keys()]
@@ -91,6 +93,19 @@ test('métrica WCAG automatizada em todas as rotas do manifesto', async ({ brows
       if (finalPath !== appUrl(surface.path)) {
         throw new Error(`${surface.name} redirecionou para ${finalPath}`);
       }
+
+      // O conteúdo rola dentro de containers (ex.: main.app__main), que o axe
+      // não rola: o que fica abaixo da dobra vira "parcialmente encoberto" na
+      // regra de contraste. Expande a janela até caber tudo e audita a página
+      // inteira; depois volta ao tamanho padrão.
+      const fullHeight = await page.evaluate(() => Math.max(
+        document.documentElement.scrollHeight,
+        ...[...document.querySelectorAll('*')]
+          .filter((el) => /(auto|scroll)/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight)
+          .map((el) => el.scrollHeight - el.clientHeight + window.innerHeight),
+      ));
+      await page.setViewportSize({ width: DEFAULT_VIEWPORT.width, height: Math.min(Math.max(fullHeight, DEFAULT_VIEWPORT.height), 6000) });
+      await page.waitForTimeout(150);
 
       const axe = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
