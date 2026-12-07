@@ -1,0 +1,83 @@
+name: Setup HTTPS IP
+
+# Execução manual e pontual: instala infra/nginx.conf na VPS, emite o
+# certificado Let's Encrypt para o IP e ajusta o CORS do .env.
+# Usa a mesma chave SSH do deploy (secret VPS_SSH_PRIVATE_KEY).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-vps
+  cancel-in-progress: false
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://137.131.139.107/justdoit
+
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar acesso SSH
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          : "${SSH_PRIVATE_KEY:?Secret VPS_SSH_PRIVATE_KEY não configurado}"
+          : "${SSH_KNOWN_HOSTS:?Secret VPS_KNOWN_HOSTS não configurado}"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Verificar sudo na VPS
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ vars.VPS_SSH_PORT || '22' }}
+        run: |
+          set -Eeuo pipefail
+          ssh -p "$VPS_SSH_PORT" "$VPS_USER@$VPS_HOST" 'sudo -n true' || {
+            echo "::error::O usuário $VPS_USER não tem sudo sem senha. Nada foi alterado."
+            exit 1
+          }
+
+      - name: Enviar arquivos e executar o setup
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ vars.VPS_SSH_PORT || '22' }}
+          VPS_APP_DIR: ${{ vars.VPS_APP_DIR || '/opt/justdoit' }}
+        run: |
+          set -Eeuo pipefail
+          target="$VPS_USER@$VPS_HOST"
+          ssh -p "$VPS_SSH_PORT" "$target" 'rm -rf /tmp/justdoit-setup && mkdir -p /tmp/justdoit-setup'
+          scp -P "$VPS_SSH_PORT" infra/setup-https-ip.sh infra/nginx.conf "$target:/tmp/justdoit-setup/"
+          ssh -p "$VPS_SSH_PORT" "$target" \
+            "sudo ENV_FILE='$VPS_APP_DIR/.env' bash /tmp/justdoit-setup/setup-https-ip.sh"
+
+      - name: Verificar de fora da VPS
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          origin=https://sonallycecilia.github.io
+          code=$(curl -sS -o /dev/null -w '%{http_code}' https://137.131.139.107/justdoit/auth/me)
+          echo "GET /justdoit/auth/me -> $code (esperado: 401)"
+          [ "$code" = 401 ]
+          echo "Preflight CORS:"
+          curl -sS -o /dev/null -D - -X OPTIONS https://137.131.139.107/justdoit/auth/login \
+            -H "Origin: $origin" -H 'Access-Control-Request-Method: POST' \
+            -H 'Access-Control-Request-Headers: content-type' | tee /tmp/preflight.txt
+          grep -qi "access-control-allow-origin: $origin" /tmp/preflight.txt
