@@ -5,7 +5,7 @@ import { evidenceMetadata, readQualityContext } from './quality-context.mjs';
 const REPORT_DIR = resolve('.lighthouseci');
 const OUTPUT_DIR = resolve('quality-reports');
 const OUTPUT_PATH = resolve(OUTPUT_DIR, 'lcp-p75.json');
-const EXPECTED_URL = new URL(process.env.LCP_TARGET_URL ?? 'http://127.0.0.1:4173/').href;
+const EXPECTED_URL = new URL(process.env.LCP_TARGET_URL ?? 'http://127.0.0.1:4173/JustDoIt/').href;
 const EXPECTED_RUNS = Number(process.env.LCP_EXPECTED_RUNS ?? 4);
 const LIMIT_MS = Number(process.env.LCP_P75_LIMIT_MS ?? 2500);
 

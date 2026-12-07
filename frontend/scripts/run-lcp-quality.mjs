@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 
 const REPORT_DIR = resolve('.lighthouseci');
-const TARGET_URL = new URL(process.env.LCP_TARGET_URL ?? 'http://127.0.0.1:4173/');
+const TARGET_URL = new URL(process.env.LCP_TARGET_URL ?? 'http://127.0.0.1:4173/JustDoIt/');
 const EXPECTED_RUNS = Number(process.env.LCP_EXPECTED_RUNS ?? 4);
 
 if (!Number.isInteger(EXPECTED_RUNS) || EXPECTED_RUNS <= 0) {

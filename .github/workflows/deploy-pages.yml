@@ -1,7 +1,9 @@
 name: Deploy Frontend (GitHub Pages)
 
-# Publica somente o app React em frontend/. O CNAME vem de frontend/public/ e
-# o 404.html é gerado pelo plugin fallbackSpa do Vite.
+# Publica somente o app React em frontend/ em
+# https://sonallycecilia.github.io/JustDoIt/ (sem domínio próprio, sem CNAME).
+# O build usa base '/JustDoIt/' (vite.config.js) e o 404.html é gerado pelo
+# plugin fallbackSpa do Vite.
 on:
   push:
     branches: [main]

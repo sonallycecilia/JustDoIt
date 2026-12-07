@@ -15,7 +15,7 @@ forma independente com persistência compartilhada**.
 Frontend React
       │ HTTPS + JSON + Bearer JWT
       ▼
-Nginx / justdoitapi.duckdns.org
+Nginx / 137.131.139.107/justdoit
       ├── auth-service :8080
       ├── task-service :8081
       ├── schedule-service :8082

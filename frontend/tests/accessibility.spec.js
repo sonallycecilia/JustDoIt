@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from 'playwright/test';
 import { AUDIT_TASK_ID, AUDITABLE_ROUTES } from '../src/appRoutes.js';
+import { appUrl } from './base-path.js';
 import { evidenceMetadata, readQualityContext } from '../scripts/quality-context.mjs';
 import { accessibilityIncompleteAllowlist } from './accessibility-incomplete-allowlist.js';
 
@@ -66,7 +67,7 @@ test('métrica WCAG automatizada em todas as rotas do manifesto', async ({ brows
 
   for (const surface of AUDITABLE_ROUTES) {
     try {
-      await page.goto('/');
+      await page.goto(appUrl('/'));
       await page.evaluate(({ key, value }) => {
         [...Array(localStorage.length).keys()]
           .map((index) => localStorage.key(index))
@@ -84,10 +85,10 @@ test('métrica WCAG automatizada em todas as rotas do manifesto', async ({ brows
           : null,
       });
 
-      await page.goto(surface.path, { waitUntil: 'domcontentloaded' });
+      await page.goto(appUrl(surface.path), { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(750);
       const finalPath = new URL(page.url()).pathname;
-      if (finalPath !== surface.path) {
+      if (finalPath !== appUrl(surface.path)) {
         throw new Error(`${surface.name} redirecionou para ${finalPath}`);
       }
 

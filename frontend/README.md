@@ -70,7 +70,7 @@ o desenvolvimento”.
 
 `src/api/endpoints.js` concentra as URLs. Em desenvolvimento, os serviços usam
 `localhost` nas portas 8080–8083. Fora de `localhost`, todos usam
-`https://justdoitapi.duckdns.org`.
+`https://137.131.139.107/justdoit`.
 
 `src/api/client.js`:
 
@@ -165,9 +165,13 @@ O GitHub Pages usa um workflow do monorepo. Um push na `main` que altere
 `frontend/` executa `.github/workflows/deploy-pages.yml`, gera `frontend/dist/`
 e publica pelo GitHub Actions.
 
-- URL: `https://justdoit-app.duckdns.org/`
-- `public/CNAME` preserva o domínio próprio.
+- URL: `https://sonallycecilia.github.io/JustDoIt/`
+- O site fica na subpasta `/JustDoIt/`: o Vite usa `base: '/JustDoIt/'` e o
+  React Router recebe `basename={import.meta.env.BASE_URL}`. Não há domínio
+  próprio (CNAME).
 - O build cria `404.html` como fallback das rotas do React Router.
+- Localmente, `npm run preview` serve o build em
+  `http://127.0.0.1:4173/JustDoIt/`.
 
 ## Documentação
 
